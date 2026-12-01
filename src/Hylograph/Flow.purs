@@ -40,6 +40,7 @@ module Hylograph.Flow
   , writerOf
   , readersOf
   , layers
+  , topological
   , leafMass
   , isolated
   ) where
@@ -56,6 +57,7 @@ import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Set (Set)
 import Data.Set as Set
 import Data.Tuple (Tuple(..))
+import Data.Graph.Topological as Topological
 import Hylograph.Flow.Internal.Index (gathered, repeated, tally, under)
 
 -- | Which group, of a grouping beside a flow (`Hylograph.Flow.Grouping`).
@@ -433,51 +435,34 @@ layers p = foldl visit Map.empty (topological p)
     in
       Map.insert key (fromMaybe (-1) (maximum feeders) + 1) acc
 
--- | Kahn's order, ties by node order; anything left (a cycle) at the end.
+-- | Kahn's order, ties by node order; anything left at the end, in node
+-- | order.
 -- |
 -- | A node is ready when every edge into it from another element comes from
 -- | one already placed; the next placed is the ready node that stands first
--- | among the nodes. Each node counts the edges it waits on, and the ready
--- | ones are kept in the order of their places, so that placing a node costs
--- | its own edges and no more.
+-- | among the nodes. This is `Data.Graph.Topological.placingBy` with each
+-- | node's first place as its priority. Left at the end: what waits on a
+-- | cycle, and what waits on an edge from a key that is not a node (which
+-- | is never placed), with everything downstream of either.
 topological :: forall w. Projection w -> Array ElementKey
-topological p = Array.fromFoldable placed.order <> Array.filter (\key -> not (Set.member key placed.done)) keys
+topological p = found.placed <> Array.filter (\key -> not (Set.member key placed)) keys
   where
   keys = map _.key p.nodes
-  -- each node with the place it first stands at
-  stands = Array.nubBy (comparing _.key) (Array.mapWithIndex (\place key -> { place, key }) keys)
-  placeOf = Map.fromFoldable (stands <#> \node -> Tuple node.key node.place)
-  -- the edges a node waits on: every edge into it but its own loops
-  held = Array.filter (\e -> e.from /= e.to) p.edges
-  waitingAtFirst = tally (map _.to held)
-  onward = gathered (held <#> \e -> Tuple e.from e.to)
-  readyAtFirst = Set.fromFoldable (Array.mapMaybe (\node -> if Map.member node.key waitingAtFirst then Nothing else Just (Tuple node.place node.key)) stands)
-
-  placed = go { order: Map.empty, done: Set.empty, waiting: waitingAtFirst, ready: readyAtFirst }
-
-  go state = case Set.findMin state.ready of
-    Nothing -> state
-    Just next@(Tuple _ key) ->
+  pairs = Array.mapMaybe (\e -> if e.from /= e.to then Just (Tuple e.from e.to) else Nothing) p.edges
+  -- each node at the place it first stands at
+  placeOf = Map.fromFoldable (Array.reverse (Array.mapWithIndex (\place key -> Tuple key place) keys))
+  -- waiting on a key that is not a node, and so never placed
+  onward = gathered pairs
+  waitingForever = downstream Set.empty (Array.mapMaybe (\(Tuple from to) -> if Map.member from placeOf then Nothing else Just to) pairs)
+  downstream seen = case _ of
+    [] -> seen
+    frontier ->
       let
-        released = foldl release { waiting: state.waiting, ready: Set.delete next state.ready } (under key onward)
+        fresh = Array.filter (\key -> not (Set.member key seen)) (Array.nub frontier)
       in
-        go
-          { order: Map.insert (Map.size state.order) key state.order
-          , done: Set.insert key state.done
-          , waiting: released.waiting
-          , ready: released.ready
-          }
-
-  -- one edge fewer to wait on; ready, where that was the last
-  release acc target = case Map.lookup target acc.waiting of
-    Nothing -> acc
-    Just 1 ->
-      { waiting: Map.delete target acc.waiting
-      , ready: case Map.lookup target placeOf of
-          Just place -> Set.insert (Tuple place target) acc.ready
-          Nothing -> acc.ready
-      }
-    Just count -> acc { waiting = Map.insert target (count - 1) acc.waiting }
+        downstream (foldl (flip Set.insert) seen fresh) (Array.concatMap (\key -> under key onward) fresh)
+  found = Topological.placingBy (\key _ -> fromMaybe 0 (Map.lookup key placeOf)) (Array.filter (\key -> not (Set.member key waitingForever)) keys) pairs
+  placed = Set.fromFoldable found.placed
 
 -- | Per node, the set of nodes with no incoming edge that reach it (itself,
 -- | for such a node).

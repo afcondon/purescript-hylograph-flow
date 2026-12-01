@@ -12,6 +12,9 @@
               "foldable-traversable": ">=6.0.0 <7.0.0"
             },
             {
+              "hylograph-graph": ">=0.3.1 <0.4.0"
+            },
+            {
               "maybe": ">=6.0.0 <7.0.0"
             },
             {
@@ -698,7 +701,11 @@
         "zipperarray": "2.0.0"
       }
     },
-    "extra_packages": {}
+    "extra_packages": {
+      "hylograph-graph": {
+        "path": "../purescript-hylograph-libs/purescript-hylograph-graph"
+      }
+    }
   },
   "packages": {
     "arrays": {
@@ -732,6 +739,20 @@
         "newtype",
         "prelude",
         "tuples"
+      ]
+    },
+    "catenable-lists": {
+      "type": "registry",
+      "version": "7.0.0",
+      "integrity": "sha256-7+i/MHBLIRh604iCNT4ENWRWE/wuHIotER4kpdX9Ve0=",
+      "dependencies": [
+        "control",
+        "foldable-traversable",
+        "lists",
+        "maybe",
+        "prelude",
+        "tuples",
+        "unfoldable"
       ]
     },
     "console": {
@@ -859,6 +880,27 @@
         "tuples"
       ]
     },
+    "free": {
+      "type": "registry",
+      "version": "7.1.0",
+      "integrity": "sha256-tUBInfUpRQEw4u94GWcYW7EYdmSdDHSRn88a+C0eltU=",
+      "dependencies": [
+        "catenable-lists",
+        "control",
+        "distributive",
+        "either",
+        "exists",
+        "foldable-traversable",
+        "invariant",
+        "lazy",
+        "maybe",
+        "prelude",
+        "tailrec",
+        "transformers",
+        "tuples",
+        "unsafe-coerce"
+      ]
+    },
     "functions": {
       "type": "registry",
       "version": "6.0.0",
@@ -902,6 +944,40 @@
         "tailrec",
         "tuples",
         "unfoldable"
+      ]
+    },
+    "graphs": {
+      "type": "registry",
+      "version": "8.1.0",
+      "integrity": "sha256-qllMIjmOGqwELOlXyHuiTT3YpeL/+gjaq7omAZ4npJQ=",
+      "dependencies": [
+        "bifunctors",
+        "catenable-lists",
+        "foldable-traversable",
+        "lists",
+        "maybe",
+        "ordered-collections",
+        "prelude",
+        "tuples"
+      ]
+    },
+    "hylograph-graph": {
+      "type": "local",
+      "path": "../purescript-hylograph-libs/purescript-hylograph-graph",
+      "dependencies": [
+        "arrays",
+        "either",
+        "foldable-traversable",
+        "free",
+        "graphs",
+        "integers",
+        "lists",
+        "maybe",
+        "numbers",
+        "ordered-collections",
+        "prelude",
+        "tree-rose",
+        "tuples"
       ]
     },
     "identity": {
@@ -1218,6 +1294,20 @@
         "tailrec",
         "tuples",
         "unfoldable"
+      ]
+    },
+    "tree-rose": {
+      "type": "registry",
+      "version": "4.0.2",
+      "integrity": "sha256-7Zu/FJb5jmSDxy9N5t5cKUgTWUnXkOvyIoDT/07l8as=",
+      "dependencies": [
+        "control",
+        "foldable-traversable",
+        "free",
+        "lists",
+        "maybe",
+        "prelude",
+        "tailrec"
       ]
     },
     "tuples": {
