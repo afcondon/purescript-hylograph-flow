@@ -2,10 +2,8 @@ workspace:
   packageSet:
     registry: 77.13.1
   extraPackages:
-    # On the ranked branch, by path until hylograph-graph's
-    # Data.Graph.Topological is published; then by version.
-    hylograph-graph:
-      path: ../purescript-hylograph-libs/purescript-hylograph-graph
+    # Data.Graph.Topological is new in 0.3.2, not yet in a package set.
+    hylograph-graph: "0.3.2"
 
 package:
   name: hylograph-flow
@@ -14,7 +12,7 @@ package:
     them, and wires between, with the generic projections a shared renderer
     draws from it when the payloads are erased.
   publish:
-    version: 0.2.0
+    version: 0.2.1
     license: MIT
     location:
       githubOwner: afcondon
@@ -22,7 +20,7 @@ package:
   dependencies:
     - arrays: ">=7.3.0 <8.0.0"
     - foldable-traversable: ">=6.0.0 <7.0.0"
-    - hylograph-graph: ">=0.3.1 <0.4.0"
+    - hylograph-graph: ">=0.3.2 <0.4.0"
     - maybe: ">=6.0.0 <7.0.0"
     - ordered-collections: ">=3.2.0 <4.0.0"
     - prelude: ">=6.0.2 <7.0.0"

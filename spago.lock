@@ -12,7 +12,7 @@
               "foldable-traversable": ">=6.0.0 <7.0.0"
             },
             {
-              "hylograph-graph": ">=0.3.1 <0.4.0"
+              "hylograph-graph": ">=0.3.2 <0.4.0"
             },
             {
               "maybe": ">=6.0.0 <7.0.0"
@@ -702,9 +702,7 @@
       }
     },
     "extra_packages": {
-      "hylograph-graph": {
-        "path": "../purescript-hylograph-libs/purescript-hylograph-graph"
-      }
+      "hylograph-graph": "0.3.2"
     }
   },
   "packages": {
@@ -962,8 +960,9 @@
       ]
     },
     "hylograph-graph": {
-      "type": "local",
-      "path": "../purescript-hylograph-libs/purescript-hylograph-graph",
+      "type": "registry",
+      "version": "0.3.2",
+      "integrity": "sha256-j8zZNmuSzYWxPlHaO7DQaqKb0ehNAQK+nDgTuGXw7p4=",
       "dependencies": [
         "arrays",
         "either",
