@@ -1,9 +1,7 @@
 workspace:
   packageSet:
-    registry: 77.13.1
-  extraPackages:
-    # Data.Graph.Topological is new in 0.3.2, not yet in a package set.
-    hylograph-graph: "0.3.2"
+    registry: 87.4.0
+  extraPackages: {}
 
 package:
   name: hylograph-flow
